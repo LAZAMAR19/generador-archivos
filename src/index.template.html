@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Generador de Archivos</title>
+<meta name="claude:search" content="Formulario para generar documentación de cambios urgentes Oracle: Release Plan y Test Evidence en Word, Source Procedure y Wiki en Markdown, empaquetados en un ZIP. Incluye paneles de solo lectura con prompts de respaldo para copiar. Similar a un generador de documentos de release.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>__JSZIP__</script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f5f8;--card:#fff;--tx:#1d2733;--mut:#6b7684;--bd:#dde2e9;--pri:#3b82d6;--priTx:#fff;--ok:#1f8a4c;--err:#c0392b;--code:#f6f8fa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14181e;--card:#1c222b;--tx:#e6ebf1;--mut:#97a3b2;--bd:#2c3542;--pri:#5a9be6;--priTx:#0d1117;--ok:#4cc27d;--err:#ef7a6c;--code:#12161c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14181e;--card:#1c222b;--tx:#e6ebf1;--mut:#97a3b2;--bd:#2c3542;--pri:#5a9be6;--priTx:#0d1117;--ok:#4cc27d;--err:#ef7a6c;--code:#12161c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{text-align:center;font-size:22px;margin:4px 0}
+.sub{text-align:center;color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.card>h2{font-size:14px;margin:0;padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px}
+.card>h2:before{content:"";width:10px;height:10px;background:var(--mut);border-radius:2px}
+.body{padding:14px 16px;display:grid;gap:12px;grid-template-columns:repeat(12,1fr)}
+.f{display:flex;flex-direction:column;gap:4px;grid-column:span 3;min-width:0}
+.f.w2{grid-column:span 2}.f.w4{grid-column:span 4}.f.w6{grid-column:span 6}.f.w12{grid-column:span 12}
+label{font-size:12px;color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:7px 9px;width:100%}
+input[readonly]{background:var(--code);color:var(--mut)}
+textarea{resize:vertical;min-height:84px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.chk{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.chk label{display:flex;gap:4px;align-items:center}.chk input{width:auto}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:8px 14px;background:var(--pri);color:var(--priTx);font-weight:600}
+button.sec{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+.go{display:block;margin:8px auto 0;padding:11px 28px;font-size:15px}
+#msg{text-align:center;margin-top:12px;min-height:20px}
+.ok{color:var(--ok)}.er{color:var(--err)}
+.hint{font-size:11px;color:var(--mut)}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bk textarea{min-height:200px;background:var(--code)}
+.bkh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
+@media(max-width:720px){.f,.f.w2,.f.w4,.f.w6{grid-column:span 12}.bk{grid-template-columns:1fr}}
+</style></head><body><main>
+<div style="text-align:right"><button class="sec" id="tema" type="button"></button></div>
+<h1>Generador de Archivos</h1><p class="sub">Complete la información para generar la documentación</p>
+
+<section class="card"><h2>Perfil del Usuario</h2><div class="body">
+<div class="f w4"><label>Seleccionar perfil</label><select id="perfil"><option value="">Seleccione su perfil</option></select></div>
+<div class="f w4"><label>Nombre</label><input id="nombre" readonly placeholder="Auto-completado"></div>
+<div class="f w4"><label>Email</label><input id="email" readonly placeholder="Auto-completado"></div>
+</div></section>
+
+<section class="card"><h2>Información General</h2><div class="body">
+<div class="f w2"><label>Solman</label><input id="solman" placeholder="Ej: 8000170620" inputmode="numeric"></div>
+<div class="f w2"><label>Ticket</label><input id="ticket" placeholder="Ej: 9125322" inputmode="numeric"></div>
+<div class="f w4"><label>Título</label><input id="titulo" placeholder="Título de la solicitud"></div>
+<div class="f w4"><label>SAP ID (manual)</label><input id="sap" placeholder="Ej: 60105992"></div>
+<div class="f w4"><label>Procedure (Source Procedure y Wiki)</label><input id="proc" readonly placeholder="M2K_I_{ticket}_SP"></div>
+<div class="f w4"><label>M2K Oasis (Release Plan y Test Evidence)</label><input id="m2k" placeholder="Ej: M2K_0000001711_SP"></div>
+<div class="f w4"><label>Sistema</label><select id="sistema"><option>TAM-SICRAM</option></select></div>
+<div class="f w2"><label>Base origen</label><input id="bo" placeholder="Nombre de la base" autocomplete="off"></div>
+<div class="f w2"><label>Esquema origen</label><select id="eo"><option>SMA_USER</option><option>SMA_OWNER</option></select></div>
+<div class="f w2"><label>Base destino</label><input id="bd" placeholder="Nombre de la base" autocomplete="off"></div>
+<div class="f w2"><label>Esquema destino</label><select id="ed"><option>SMA_USER</option><option>SMA_OWNER</option></select></div>
+<div class="f w4"><label>Check Mark (fijo en plantilla)</label><div class="chk"><label><input type="checkbox" disabled>AS400</label><label><input type="checkbox" disabled>Web</label><label><input type="checkbox" checked disabled>Oracle</label><label><input type="checkbox" disabled>SAP</label></div></div>
+<div class="f w4"><label>Viaje origen</label><input id="vo" placeholder="Ej: 306025" inputmode="numeric"></div>
+<div class="f w4"><label>Viaje destino (nuevo)</label><input id="vd" placeholder="Ej: 307279" inputmode="numeric"></div>
+<div class="f w4"><label>Usuario afectado</label><input id="ua" placeholder="(TENARIS\60091675) APELLIDO Nombre"></div>
+</div></section>
+
+<section class="card"><h2>Detalles y Respaldos</h2><div class="body">
+<div class="f w4"><label>Objetivo</label><textarea id="obj"></textarea></div>
+<div class="f w4"><label>Descripción</label><textarea id="desc"></textarea></div>
+<div class="f w4"><label>Resultado</label><textarea id="res"></textarea></div>
+<div class="f w12"><label>Texto del usuario (el mensaje del ticket, “Muy buenos días…”)</label><textarea id="utxt" placeholder="Si lo dejas vacío, se conserva el texto de la plantilla."></textarea></div>
+<div class="f w6"><label>Imagen 1: después del texto del usuario (opcional)</label><input type="file" id="img1" accept="image/*"></div>
+<div class="f w6"><label>Imagen 2: después de “El nuevo viaje que se nos compartió es el siguiente:” (opcional)</label><input type="file" id="img2" accept="image/*"></div>
+<div class="f w12"><label>Respaldos generados (un nombre de archivo por línea)</label><textarea id="resp" placeholder="Respaldo_Movimientos_Origen.sql&#10;Respaldo_Movimientos_Origen.csv"></textarea></div>
+</div></section>
+
+<button class="go" id="gen">Generar y descargar ZIP</button>
+<div id="msg"></div>
+<p class="hint" style="text-align:center">El ZIP incluye: RP y TE (.docx), Source Procedure (.md), Wiki (.md) y la carpeta .attachments si adjuntas imágenes.</p>
+
+<section class="card" style="margin-top:24px"><h2>Prompts de respaldo (solo lectura)</h2><div class="body" style="display:block">
+<div class="bk">
+<div><div class="bkh"><span>Respaldo SQL y CSV</span><button class="sec" data-c="t1">Copiar</button></div><textarea id="t1" readonly></textarea></div>
+<div><div class="bkh"><span>Respaldo de evidencia fotográfica</span><button class="sec" data-c="t2">Copiar</button></div><textarea id="t2" readonly></textarea></div>
+</div></div></section>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+
+const PEOPLE=D.people;
+const $=id=>document.getElementById(id);
+PEOPLE.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p[0]+" ("+p[1]+")";$('perfil').appendChild(o)});
+$('perfil').onchange=()=>{const p=PEOPLE[$('perfil').value];$('nombre').value=p?p[0]:'';$('email').value=p?p[1].toLowerCase():''};
+$('t1').value=D.bk1;$('t2').value=D.agent;
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const t=$(b.dataset.c);let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.select();try{ok=document.execCommand('copy')}catch(_){}}const o=b.textContent;b.textContent=ok?'¡Copiado!':'Selecciona y copia';setTimeout(()=>b.textContent=o,1500)});
+const dirty={};['obj','desc','res'].forEach(k=>$(k).addEventListener('input',()=>dirty[k]=true));
+function auto(){const o=$('vo').value.trim()||'___',d=$('vd').value.trim()||'___';
+ $('proc').value=$('ticket').value.trim()?'M2K_I_'+$('ticket').value.trim()+'_SP':'';
+ $('obj').value=`Transferir las evidencias fotográficas y el peso bruto del viaje SMA ${o} al viaje ${d} para continuar la operación.`;
+ if(!dirty.desc)$('desc').value='Se identificaron los movimientos EVF y PBT del viaje origen y se transfirieron las imágenes y el peso bruto al viaje destino mediante intervención en base de datos.';
+ $('res').value=`La información fue transferida correctamente al viaje ${d}, quedando disponible para continuar el proceso operativo.`}
+['vo','vd','ticket'].forEach(k=>$(k).addEventListener('input',auto));auto();
+const hoy=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const xe=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const re=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function multi(str,map){const keys=Object.keys(map).sort((a,b)=>b.length-a.length);return str.replace(new RegExp(keys.map(re).join('|'),'g'),m=>map[m])}
+function rep(s,pairs){pairs.forEach(([a,b])=>{s=s.split(a).join(b)});return s}
+function buildSP(v){let s=D.sp.replace(/(\[VIAJE NUEVO\])(\s*\n\s*'PE')/,'$1,$2');
+ return rep(s,[['[NUEVO VIAJE]','[VIAJE NUEVO]'],['[numero de ticket]',v.ticket],['[TITULO]',v.titulo],['[SOLMAN]',v.solman],['[SAP ID]',v.sap],['[VIAJE NUEVO]',v.vd],['[VIAJE ORIGEN]',v.vo],['60105992',v.sap],['25/11/2026',hoy()],['Azamar Leonardo',v.nombre]])}
+function buildWiki(v,sp,names){let w=D.wiki.replace('[VIAJE ORIGEN]al','[VIAJE ORIGEN] al');
+ w=rep(w,[['[VIAJE_ORIGEN]','[VIAJE ORIGEN]'],['[NUEVO VIAJE]','[VIAJE NUEVO]'],['[NUMERO TICKET]',v.ticket],['[NUMERO SOLMAN]',v.solman],['[SOLMAN]',v.solman],['[TITULO]',v.titulo],['[VIAJE ORIGEN]',v.vo],['[VIAJE NUEVO]',v.vd],['[NOMBRE DEL USUARIO AFECTADO]',v.ua]]);
+ const img=(n,i)=>n?`\n\n![Captura ${i}](/.attachments/${n})`:'';
+ w=w.replace(/^Muy buenos días.*$/m,()=>(v.utxt||D.wiki.match(/^Muy buenos días.*$/m)[0])+img(names[0],1));
+ w=w.replace('El nuevo viaje que se nos compartió es el siguiente:',m=>m+img(names[1],2));
+ w=w.replace('or what the solution will do.',m=>m+'\n\n'+v.desc);
+ w=w.replace('**Respaldos:**',m=>m+(v.resp?'\n\n'+v.resp.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>'- '+x).join('\n'):''));
+ return w.replace('AQUI SE PONE LO DEL ARCHIVO SOURCE PROCEDURE',()=>sp)}
+async function buildDocx(b64,v){const z=await JSZip.loadAsync(b64,{base64:true});
+ const map={};
+ map['Transferir evidencias fotográficas y peso bruto del viaje SMA 306025 al viaje 307279 para continuar la operación.']=xe(v.obj);
+ map['Información transferida correctamente al viaje 307279 mediante intervención controlada en base de datos.']=xe(v.res);
+ map['8000170620, Transferencia de datos de viaje SMA']=xe(v.solman+', '+v.titulo);
+ Object.assign(map,{'M2K_0000001711_SP':xe(v.m2k),'lazamar@tenaris.com':xe(v.email),'Leonardo Azamar':xe(v.nombre),'25/11/2026':hoy(),'8000170620':xe(v.solman),'9125322':xe(v.ticket),'306025':xe(v.vo),'307279':xe(v.vd),'BD_ORIGEN':xe(v.bo),'BD_DESTINO':xe(v.bd),'Origin Schema: SMA_USER':'Origin Schema: '+v.eo,'Target Schema: SMA_USER':'Target Schema: '+v.ed,'TAM-SICRAM':xe(v.sistema)});
+ // una sola pasada: evita reemplazos en cadena
+ for(const n of Object.keys(z.files).filter(n=>/^word\/(document|header\d*)\.xml$/.test(n))){z.file(n,multi(await z.file(n).async('string'),map))}
+ return z.generateAsync({type:'uint8array',compression:'DEFLATE'})}
+const rd=f=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsArrayBuffer(f)});
+function say(t,c){const m=$('msg');m.textContent=t;m.className=c||''}
+$('gen').onclick=async()=>{
+ const p=PEOPLE[$('perfil').value];
+ const v={solman:$('solman').value.trim(),ticket:$('ticket').value.trim(),titulo:$('titulo').value.trim(),sap:$('sap').value.trim(),m2k:$('m2k').value.trim(),vo:$('vo').value.trim(),vd:$('vd').value.trim(),ua:$('ua').value.trim(),nombre:p?p[0]:'',email:p?p[1].toLowerCase():'',sistema:$('sistema').value,bo:$('bo').value.trim(),eo:$('eo').value,bd:$('bd').value.trim(),ed:$('ed').value,obj:$('obj').value.trim(),desc:$('desc').value.trim(),res:$('res').value.trim(),utxt:$('utxt').value.trim(),resp:$('resp').value};
+ const falta=[];if(!p)falta.push('perfil');['solman','ticket','titulo','sap','m2k','bo','bd','vo','vd','ua'].forEach(k=>{if(!v[k])falta.push(k==='vo'?'viaje origen':k==='vd'?'viaje destino':k==='ua'?'usuario afectado':k==='bo'?'base origen':k==='bd'?'base destino':k)});
+ if(falta.length)return say('Falta: '+falta.join(', '),'er');
+ if(!/^\d+$/.test(v.vo)||!/^\d+$/.test(v.vd))return say('Los viajes deben ser numéricos.','er');
+ try{say('Generando…');
+  
+  const zip=new JSZip(),names=[];
+  for(const [i,id] of ['img1','img2'].entries()){const f=$(id).files[0];if(f){const ext=(f.name.split('.').pop()||'png').toLowerCase();const n=`${v.ticket}_imagen${i+1}.${ext}`;zip.file('.attachments/'+n,await rd(f));names.push(n)}else names.push(null)}
+  const sp=buildSP(v);
+  zip.file(`RP - ${v.solman}.docx`,await buildDocx(D.rp,v));
+  zip.file(`TE - ${v.solman}.docx`,await buildDocx(D.te,v));
+  zip.file(`M2K_I_${v.ticket}_SP.md`,'```sql\n'+sp+'\n```\n');
+  zip.file(`WIKI_${v.ticket}.md`,buildWiki(v,sp,names));
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`${v.ticket}_${v.solman}.zip`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  say('Listo: ZIP generado.','ok')
+ }catch(e){say(e&&e.code==='declined'?'Descarga cancelada.':'Error: '+(e&&e.message||e),'er')}};
+
+const root=document.documentElement,sys=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':sys.matches;
+const lbl=()=>{$('tema').textContent=isDark()?'☀ Tema claro':'☾ Tema oscuro'};
+try{const t=localStorage.getItem('tema');if(t)root.dataset.theme=t}catch(e){}
+lbl();sys.addEventListener&&sys.addEventListener('change',lbl);
+$('tema').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('tema',root.dataset.theme)}catch(e){}lbl()};
+['bo','bd','sap'].forEach(k=>{try{const s=localStorage.getItem('gen_'+k);if(s)$(k).value=s}catch(e){}$(k).addEventListener('input',()=>{try{localStorage.setItem('gen_'+k,$(k).value)}catch(e){}})});
+try{const s=localStorage.getItem('gen_perfil');if(s!==null&&PEOPLE[s]){$('perfil').value=s;$('perfil').onchange()}}catch(e){}
+$('perfil').addEventListener('change',()=>{try{localStorage.setItem('gen_perfil',$('perfil').value)}catch(e){}});
+</script></body></html>

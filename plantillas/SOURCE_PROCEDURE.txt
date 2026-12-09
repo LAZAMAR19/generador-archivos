@@ -1,0 +1,193 @@
+create or replace procedure M2K_I_[numero de ticket]_SP is   
+/******************************************************************************
+      NOMBRE:      M2K_I_[numero de ticket]_SP
+      PROPOSITO:   [TITULO]
+      REVISIONES:
+      Versión    Fecha       Autor            Descripción
+      ---------  ----------  ---------------  ------------------------------------
+      1.0        25/11/2026  60105992         1. creacion
+      NOTAS:     I-[numero de ticket]   Urgent Change:   [SOLMAN]
+      Usuario:   [SAP ID] (Hecho en PL/SQL) - Azamar Leonardo
+*******************************************************************************/
+
+varReg number;
+V_SP_NAME              VARCHAR2(50) := 'M2K_I_[numero de ticket]_SP';
+V_ROWCOUNT             NUMBER(10);  --- VARIABLE PARA CONTAR REGISTROS
+
+BEGIN
+DBMS_OUTPUT.PUT_LINE(' *********** INICIA SP: ' || V_SP_NAME || ' *********** ');
+-- ------------------------------------------------------------------------------------ --
+
+V_ROWCOUNT := 0; -- INICIALIZO VARIABLE CONTADOR DE REGISTROS
+
+varReg:=varReg+1;  -- 1:
+
+----------------------------------------------------------
+-- CREAR MOVIMIENTO EVF
+----------------------------------------------------------
+
+INSERT INTO SMA_OWNER.SMA_TRAVEL_MOVEMENTS
+
+(
+    MOVEMENT_ID,
+    SCRAP_TRAVEL_ID,
+    TRAVEL_STATE,
+    MOVEMENT_TYPE,
+    CREATED_DATE,
+    CREATED_BY,
+    DEPURATION_CREATED_DATE,
+    DEPURATION_DUE_DATE,
+    DEPURATION_CREATED_BY
+)
+VALUES
+(
+    SMA_USER.SMA_TRAVEL_MOVEMENTS_SEQ.NEXTVAL,
+    [VIAJE NUEVO]
+    'PE',
+    'EVF',
+    SYSDATE,
+    'SYSTEM',
+    SYSDATE,
+    SYSDATE,
+    'SYSTEM'
+);
+
+V_ROWCOUNT := V_ROWCOUNT + SQL%ROWCOUNT;
+
+COMMIT;
+
+----------------------------------------------------------
+-- REASIGNAR EVIDENCIAS
+----------------------------------------------------------
+
+UPDATE SMA_OWNER.SMA_TRAVEL_EVIDENCE
+SET MOVEMENT_ID =
+(
+    SELECT MOVEMENT_ID
+    FROM SMA_OWNER.SMA_TRAVEL_MOVEMENTS
+    WHERE SCRAP_TRAVEL_ID = [VIAJE NUEVO]
+      AND MOVEMENT_TYPE = 'EVF'
+)
+WHERE MOVEMENT_ID =
+(
+    SELECT MOVEMENT_ID
+    FROM (
+        SELECT MOVEMENT_ID
+        FROM SMA_OWNER.SMA_TRAVEL_MOVEMENTS
+        WHERE SCRAP_TRAVEL_ID = [VIAJE ORIGEN]
+          AND MOVEMENT_TYPE = 'EVF'
+        ORDER BY CREATED_DATE
+    )
+    WHERE ROWNUM = 1
+);
+
+V_ROWCOUNT := V_ROWCOUNT + SQL%ROWCOUNT;
+
+COMMIT;
+
+----------------------------------------------------------
+-- CREAR MOVIMIENTO PBT
+----------------------------------------------------------
+
+INSERT INTO SMA_OWNER.SMA_TRAVEL_MOVEMENTS
+(
+    MOVEMENT_ID,
+    SCRAP_TRAVEL_ID,
+    TRAVEL_STATE,
+    MOVEMENT_TYPE,
+    CREATED_DATE,
+    CREATED_BY,
+    DEPURATION_CREATED_DATE,
+    DEPURATION_DUE_DATE,
+    DEPURATION_CREATED_BY
+)
+VALUES
+(
+    SMA_USER.SMA_TRAVEL_MOVEMENTS_SEQ.NEXTVAL,
+    [VIAJE NUEVO],
+    'PE',
+    'PBT',
+    SYSDATE,
+    'SYSTEM',
+    SYSDATE,
+    SYSDATE,
+    'SYSTEM'
+);
+
+V_ROWCOUNT := V_ROWCOUNT + SQL%ROWCOUNT;
+
+COMMIT;
+
+----------------------------------------------------------
+-- INSERTAR PESO BRUTO
+----------------------------------------------------------
+
+INSERT INTO SMA_OWNER.SMA_TRAVEL_WEIGHT
+(
+    WEIGHT_ID,
+    MOVEMENT_ID,
+    TRAVEL_WEIGHT_ID,
+    TRAVEL_WEIGHT_VALUE,
+    WEIGHT_SCALE_ID,
+    CREATED_DATE,
+    CREATED_BY,
+    DEPURATION_CREATED_DATE,
+    DEPURATION_DUE_DATE,
+    DEPURATION_CREATED_BY
+)
+SELECT
+    SMA_USER.SMA_TRAVEL_WEIGHT_SEQ.NEXTVAL,
+    (
+        SELECT MOVEMENT_ID
+        FROM SMA_OWNER.SMA_TRAVEL_MOVEMENTS
+        WHERE SCRAP_TRAVEL_ID = [NUEVO VIAJE]
+          AND MOVEMENT_TYPE = 'PBT'
+    ),
+    TRAVEL_WEIGHT_ID,
+    TRAVEL_WEIGHT_VALUE,
+    WEIGHT_SCALE_ID,
+    SYSDATE,
+    'SYSTEM',
+    SYSDATE,
+    SYSDATE,
+    'SYSTEM'
+FROM SMA_OWNER.SMA_TRAVEL_WEIGHT
+WHERE MOVEMENT_ID =
+(
+    SELECT MOVEMENT_ID
+    FROM SMA_OWNER.SMA_TRAVEL_MOVEMENTS
+    WHERE SCRAP_TRAVEL_ID = [VIAJE ORIGEN]
+      AND MOVEMENT_TYPE = 'PBT'
+);
+
+V_ROWCOUNT := V_ROWCOUNT + SQL%ROWCOUNT;
+
+COMMIT;
+
+          
+-- MUESTRA EN EL LOG DE EJECUCION
+DBMS_OUTPUT.PUT_LINE(' >>> REGISTROS AFECTADOS = ' || V_ROWCOUNT || ' <<< ');
+
+-- -------------------------------------------------------------------------------- --
+-- [CONFIRMAR LA TRANSACCION]
+-- -------------------------------------------------------------------------------- --
+DBMS_OUTPUT.PUT_LINE(' ******** CONFIRMAR LA TRANSACCION ******** ');
+        commit;
+        dbms_output.put_line(' *********** Fin *********** ');
+         EXCEPTION
+        WHEN case_not_found THEN
+
+          dbms_output.put_line('ACTUALIZA ' || varReg || ' Ejecución de SP - ERROR[' ||
+                               TO_CHAR(sqlcode) || ']: ' || sqlerrm);
+          ROLLBACK;
+
+        WHEN NO_DATA_FOUND THEN
+          dbms_output.put_line('ACTUALIZA ' || varReg || ' Ejecución de SP - ERROR[' ||
+                               TO_CHAR(sqlcode) || ']: ' || sqlerrm);
+          ROLLBACK;
+        WHEN OTHERS THEN
+          dbms_output.put_line('ACTUALIZA ' || varReg || ' Ejecución de SP - ERROR[' ||
+                               TO_CHAR(sqlcode) || ']: ' || sqlerrm);
+          ROLLBACK;  
+  
+end M2K_I_[numero de ticket]_SP;
