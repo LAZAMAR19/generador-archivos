@@ -1,47 +1,65 @@
 # Generador de Archivos
 
-Genera la documentación de un cambio urgente Oracle (Release Plan, Test Evidence, Source Procedure y Wiki) a partir de un formulario.
+Genera la documentación de un cambio urgente Oracle a partir de un formulario. Tiene un selector de **tipo de caso**:
+
+| Caso | Para qué sirve |
+|---|---|
+| Transferir datos de viaje SMA | Pasar evidencias fotográficas y peso bruto de un viaje a otro |
+| Asignar proformas a MTC (TPS CECO) | Asignar proformas faltantes a los certificados de un Packing List |
 
 ## Para usarlo (equipo)
-1. Descarga `dist/generador_archivos.html`.
-2. Ábrelo con doble clic en Chrome, Edge o Firefox. No requiere internet ni instalación.
-3. Llena el formulario y pulsa **Generar y descargar ZIP**.
+1. Descarga `dist/generador_archivos.html` y ábrelo con doble clic en Chrome, Edge o Firefox. No requiere internet ni instalación.
+2. Elige el caso, tu perfil y llena los datos.
+3. **Paso 1: "Generar Wiki + Source Procedure"** → ZIP con `WIKI_{ticket}.md`, `M2K_I_{ticket}_SP.md` y la carpeta `.attachments` si adjuntaste imágenes.
+4. Con el SP, genera el M2K en Oasis y captúralo en el campo **M2K Oasis**.
+5. **Paso 2: "Generar Release Plan + Test Evidence"** → ZIP con `RP - {solman}.docx` y `TE - {solman}.docx`.
 
-El ZIP trae `RP - {solman}.docx`, `TE - {solman}.docx`, `M2K_I_{ticket}_SP.md`, `WIKI_{ticket}.md` y la carpeta `.attachments` si adjuntaste imágenes.
+### Caso "Asignar proformas"
+- Carga el CSV exportado de TPS CECO (columnas Certificado, Packing List, Remisión, CV / Partida; si trae No. Proforma, también la usa).
+- La tabla se puede editar, agregar o quitar filas. Captura la proforma de cada fila.
+- De esa tabla salen: los UPDATE del SP (uno por fila), las tablas de la wiki y la lista de proformas del Resultado.
+- Puedes adjuntar una captura por remisión; aparece bajo su remisión en la wiki.
+- Si el CSV está en Excel, guárdalo como CSV (UTF-8).
+
+## Estructura
+```
+dist/            generador_archivos.html (lo que se reparte; se genera con build.py)
+plantillas/
+  viaje/         RP.docx, TE.docx, SOURCE_PROCEDURE.txt, WIKI.md
+  proformas/     RP.docx, TE.docx, SOURCE_PROCEDURE.txt, WIKI.md
+prompts/         respaldo_sql_csv.md, respaldo_evidencia_fotografica.md
+config/          perfiles.json (nombre y correo de cada persona)
+src/             index.template.html (formulario y lógica)
+vendor/          jszip.min.js (incluida para trabajar sin internet)
+build.py         une todo y genera dist/
+```
 
 ## Para mantenerlo
-```
-dist/       HTML final que se reparte (se genera con build.py)
-plantillas/ RP.docx, TE.docx, SOURCE_PROCEDURE.txt, WIKI.md
-prompts/    respaldo_sql_csv.md, respaldo_evidencia_fotografica.md
-config/     perfiles.json (nombre y correo de cada persona)
-src/        index.template.html (formulario y lógica)
-vendor/     jszip.min.js (librería ZIP, incluida para trabajar sin internet)
-build.py    une todo y genera dist/
-```
-
 Después de cualquier cambio: `python build.py` y sube también `dist/generador_archivos.html`.
 
-### Qué editar según lo que quieras cambiar
 | Quiero... | Edito |
 |---|---|
 | Agregar o quitar una persona | `config/perfiles.json` |
-| Cambiar el prompt de respaldo SQL/CSV | `prompts/respaldo_sql_csv.md` |
-| Cambiar el prompt de evidencia fotográfica | `prompts/respaldo_evidencia_fotografica.md` |
-| Cambiar el SP o la wiki | `plantillas/SOURCE_PROCEDURE.txt` / `plantillas/WIKI.md` |
-| Cambiar el Release Plan o Test Evidence | `plantillas/RP.docx` / `plantillas/TE.docx` (ver aviso) |
+| Cambiar los prompts de respaldo | `prompts/` |
+| Cambiar el SP o la wiki de un caso | `plantillas/<caso>/SOURCE_PROCEDURE.txt` / `WIKI.md` |
+| Cambiar el Release Plan o Test Evidence | `plantillas/<caso>/RP.docx` / `TE.docx` (ver aviso) |
+| Cambiar bases, esquemas o sistema de un caso | objeto `CASES` en `src/index.template.html` |
 | Agregar campos o cambiar el formulario | `src/index.template.html` |
 
-### Cómo se sustituyen los datos
-- **SP y Wiki (texto):** se reemplazan marcadores entre corchetes: `[numero de ticket]`, `[TITULO]`, `[SOLMAN]`, `[SAP ID]`, `[VIAJE ORIGEN]`, `[VIAJE NUEVO]`, `[NUMERO TICKET]`, `[NUMERO SOLMAN]`, `[NOMBRE DEL USUARIO AFECTADO]`. En la wiki, `AQUI SE PONE LO DEL ARCHIVO SOURCE PROCEDURE` se cambia por el SP.
-- **RP y TE (Word):** las plantillas llevan los valores de ejemplo del ticket 9125322 (`8000170620`, `9125322`, `Leonardo Azamar`, `25/11/2026`, `306025`, `307279`, `M2K_0000001711_SP`, `lazamar@tenaris.com`, `BD_ORIGEN`, `BD_DESTINO`, `TAM-SICRAM`, etc.) y el programa busca esos textos exactos para cambiarlos.
+### Marcadores de las plantillas de texto
+- **viaje:** `[numero de ticket]`, `[TITULO]`, `[SOLMAN]`, `[SAP ID]`, `[VIAJE ORIGEN]`, `[VIAJE NUEVO]`, `[NUMERO TICKET]`, `[NUMERO SOLMAN]`, `[NOMBRE DEL USUARIO AFECTADO]`, `AQUI SE PONE LO DEL ARCHIVO SOURCE PROCEDURE`.
+- **proformas, SP:** `[NUMERO DE TICKET]`, `[NUMERO TICKET]`, `[TICKET]`, `[TITULO]`, `[SOLMAN]`, `[NUMERO DE USUARIO]` (SAP ID) y el bloque de UPDATE entre `[ESTA PARTE DE LOS UPDATE...]` y `[ESTE ES EL CONTADOR]`, que se repite por cada fila. Dentro del bloque: `[NUMERO PROFORMA]`, `[PACKING LIST]`, `[CV SIN EL / PARTIDA...]`, `[MTC NUMERO DE CERTIFICADO]`, `[NUMERO DE REMISION]`.
+- **proformas, wiki:** `[NUMERO TICKET]`, `[NUMERO SOLMAN]`, `[TITULO]`, `[NOMBRE DEL USUARIO AFECTADO]`, `[OBJETIVO]`, `[VIAJE]`, `[PACKING LIST]`, `[PACKING LIST SQL]`, `[TEXTO DEL USUARIO]`, `[TABLA SOLICITUD]`, `[IMAGEN TICKET]`, `[IMAGEN CONSULTA]`, `[TABLA VALIDACION]`, `[BLOQUES REMISION]`, `[TABLA PROFORMAS]`, `[SOURCE PROCEDURE]`.
 
-> **Aviso:** si reemplazas `RP.docx` o `TE.docx`, conserva esos valores de ejemplo tal cual. Si usas otros, actualiza la tabla de reemplazos en la función `buildDocx` de `src/index.template.html`.
-> Al editar en Word, un texto puede quedar partido en varios fragmentos internos y dejar de reemplazarse. Después de cambiar una plantilla, genera un ZIP de prueba y revisa los .docx.
+### RP y TE (Word)
+Las plantillas llevan los valores de ejemplo de un ticket real y el programa busca esos textos exactos para cambiarlos (la lista está en `docMap` de cada caso en `src/index.template.html`). Valores de ejemplo: viaje (`8000170620`, `9125322`, `306025`, `307279`, `M2K_0000001711_SP`, `BD_ORIGEN`, `BD_DESTINO`...) y proformas (`8000170494`, `9120029`, `M2K_0000006176_SP`, `TAMTR03Q`, `TAMTR05P`, `23/11/2026`...).
 
-## Nombres de las bases de datos
-El repo no contiene los nombres reales de las bases. La plantilla `RP.docx` usa `BD_ORIGEN` y `BD_DESTINO`, y en el formulario cada persona escribe el nombre de su base una sola vez: el navegador lo recuerda en esa computadora (también SAP ID, perfil y tema claro/oscuro). Esos datos no salen de la máquina ni se suben al repo.
+> **Aviso:** si reemplazas un .docx, conserva esos valores de ejemplo o actualiza `docMap`. Word a veces parte un texto en fragmentos internos y deja de encontrarse. Después de cambiar una plantilla, genera un ZIP de prueba y revisa los .docx.
+
+### Agregar un caso nuevo
+1. Crea `plantillas/<caso>/` con `RP.docx`, `TE.docx`, `SOURCE_PROCEDURE.txt` y `WIKI.md`.
+2. Agrega el nombre del caso a `CASOS` en `build.py`.
+3. En `src/index.template.html`: agrega una opción en el selector `#caso` y un objeto en `CASES` (bases, textos automáticos, campos obligatorios, SP, wiki y `docMap`). Puedes copiar el de `viaje`.
 
 ## Pendientes
 - Prompt definitivo de respaldo SQL/CSV (hoy es provisional).
-- Plantillas para otros sistemas (se pueden agregar nuevas carpetas dentro de `plantillas/`).

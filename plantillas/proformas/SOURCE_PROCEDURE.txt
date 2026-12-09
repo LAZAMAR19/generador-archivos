@@ -1,0 +1,64 @@
+~~~sql
+create or replace procedure M2K_I_[NUMERO DE TICKET]_SP is
+/******************************************************************************
+      NOMBRE:      M2K_I_[NUMERO TICKET]_SP
+      PROPOSITO:   [TITULO]
+      REVISIONES:
+      Versión    Fecha       Autor            Descripción
+      ---------  ----------  ---------------  ------------------------------------
+      1.0        26/11/2026  [NUMERO DE USUARIO]         1. creacion
+      NOTAS:     I-[TICKET]   Urgent Change:   [SOLMAN]
+      Usuario:   [NUMERO DE USUARIO] (Hecho en PL/SQL) - Azamar Leonardo
+*******************************************************************************/
+
+varReg number;
+V_SP_NAME              VARCHAR2(50) := 'M2K_I_[NUMERO TICKET]_SP';
+V_ROWCOUNT             NUMBER(10);  --- VARIABLE PARA CONTAR REGISTROS
+
+BEGIN
+DBMS_OUTPUT.PUT_LINE(' *********** INICIA SP: ' || V_SP_NAME || ' *********** ');
+-- ------------------------------------------------------------------------------------ --
+
+V_ROWCOUNT := 0; -- INICIALIZO VARIABLE CONTADOR DE REGISTROS
+
+   varReg:=varReg+1;  -- 1:
+
+[ESTA PARTE DE LOS UPDATE SE DEBEN GENERAR DEPENDIENDO DE QUE TANTO SEAN DE LOS DATOS PERO LA ESTRUCTURA DEBE SER ASI]
+    UPDATE CCO.SGC_W12_DETALLEPACKINGLIST
+       SET N_PRO_FORMA = '[NUMERO PROFORMA]'
+     WHERE C_IDPACKINGLIST = '[PACKING LIST]'
+       AND C_IDCV = '[CV SIN EL / PARTIDA SOLO LOS PRIMEROS ANTES DEL /]'
+       AND D_IDCERTIFICADO = '[MTC NUMERO DE CERTIFICADO]'
+       AND N_REMITO = '[NUMERO DE REMISION]'
+       AND N_PRO_FORMA IS NULL;
+
+    V_ROWCOUNT := V_ROWCOUNT + SQL%ROWCOUNT; [ESTE ES EL CONTADOR]
+
+        
+-- MUESTRA EN EL LOG DE EJECUCION
+DBMS_OUTPUT.PUT_LINE(' >>> REGISTROS AFECTADOS = ' || V_ROWCOUNT || ' <<< ');
+
+-- -------------------------------------------------------------------------------- --
+-- [CONFIRMAR LA TRANSACCION]
+-- -------------------------------------------------------------------------------- --
+DBMS_OUTPUT.PUT_LINE(' ******** CONFIRMAR LA TRANSACCION ******** ');
+        commit;
+        dbms_output.put_line(' *********** Fin *********** ');
+         EXCEPTION
+        WHEN case_not_found THEN
+
+          dbms_output.put_line('ACTUALIZA ' || varReg || ' Ejecución de SP - ERROR[' ||
+                               TO_CHAR(sqlcode) || ']: ' || sqlerrm);
+          ROLLBACK;
+
+        WHEN NO_DATA_FOUND THEN
+          dbms_output.put_line('ACTUALIZA ' || varReg || ' Ejecución de SP - ERROR[' ||
+                               TO_CHAR(sqlcode) || ']: ' || sqlerrm);
+          ROLLBACK;
+        WHEN OTHERS THEN
+          dbms_output.put_line('ACTUALIZA ' || varReg || ' Ejecución de SP - ERROR[' ||
+                               TO_CHAR(sqlcode) || ']: ' || sqlerrm);
+          ROLLBACK;  
+
+end M2K_I_[TICKET]_SP;
+~~~

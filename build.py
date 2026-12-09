@@ -9,11 +9,18 @@ ROOT = Path(__file__).parent
 rd = lambda p: (ROOT / p).read_text(encoding="utf-8-sig")
 b64 = lambda p: base64.b64encode((ROOT / p).read_bytes()).decode()
 
+CASOS = ["viaje", "proformas"]  # una carpeta por caso dentro de plantillas/
+
 data = {
-    "rp": b64("plantillas/RP.docx"),
-    "te": b64("plantillas/TE.docx"),
-    "sp": rd("plantillas/SOURCE_PROCEDURE.txt"),
-    "wiki": rd("plantillas/WIKI.md"),
+    "c": {
+        c: {
+            "rp": b64(f"plantillas/{c}/RP.docx"),
+            "te": b64(f"plantillas/{c}/TE.docx"),
+            "sp": rd(f"plantillas/{c}/SOURCE_PROCEDURE.txt").replace("\r", ""),
+            "wiki": rd(f"plantillas/{c}/WIKI.md").replace("\r", ""),
+        }
+        for c in CASOS
+    },
     "bk1": rd("prompts/respaldo_sql_csv.md"),
     "agent": rd("prompts/respaldo_evidencia_fotografica.md"),
     "people": json.loads(rd("config/perfiles.json")),
