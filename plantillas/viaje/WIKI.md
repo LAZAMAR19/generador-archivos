@@ -112,20 +112,20 @@ ORDER BY CREATED_DATE;
 
 Se identificaron las evidencias fotográficas registradas en el viaje origen.
 ~~~SQL
-SELECT MOVEMENT_ID,
-       CREATED_DATE
-FROM
-(
-    SELECT MOVEMENT_ID,
-           CREATED_DATE
-    FROM SMA_OWNER.SMA_TRAVEL_MOVEMENTS
-    WHERE SCRAP_TRAVEL_ID = [VIAJE ORIGEN]
-      AND MOVEMENT_TYPE = 'EVF'
-    ORDER BY CREATED_DATE
-)
-WHERE ROWNUM = 1;
+SELECT E.*
+FROM SMA_OWNER.SMA_TRAVEL_EVIDENCE E
+WHERE E.MOVEMENT_ID = (
+    SELECT MOVEMENT_ID
+    FROM (
+        SELECT MOVEMENT_ID
+        FROM SMA_OWNER.SMA_TRAVEL_MOVEMENTS
+        WHERE SCRAP_TRAVEL_ID = [VIAJE_ORIGEN]
+          AND MOVEMENT_TYPE = 'EVF'
+        ORDER BY CREATED_DATE
+    )
+    WHERE ROWNUM = 1
+);
 ~~~
-
 
 Se obtuvo la información correspondiente al peso bruto registrado en el viaje origen.
 ~~~SQL
